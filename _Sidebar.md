@@ -1,1 +1,1 @@
-Modules used : fs-extra, url-extra
+Modules used : fs-extra, url-extra, chalk
