@@ -1,10 +1,12 @@
-## Folders  
+## Folders/Files  
   * **middlewares/** -> Contains all active middlewares plus a runtime-made `order.json` file that designates the middleware execution order and prevents middleware copying from `middleware/`, if empty (initially) the server will auto-copy the middlewares from the folder `middleware`.  
   * **middleware/** -> Contains all builtin middlewares.  
   * **builtin/** -> contains all builtin html templates.  
   * **public/** -> Contains all server pages.  
   * **private/** -> Contains all server-hidden data such as `Accounts/` and logs.  
   * **lib/** -> Contains all modules.  
+  * **private/up.txt** -> Server startup Date.  
+  * **private/Accounts/aa@bb/stat.json** -> Account data.  
   
 ## Environment  
   * **port** -> Server port.  
@@ -17,7 +19,8 @@
 ## Builtins  
   * **command.js** -> Contains commands which can be executed by respective url, like : `http://localhost:8080/close?auth=admin:root` and `http://localhost:port/?login=admin:root&from=reg`, this middleware controls a `private/Accounts` folder with registered server accounts to be controlled by POST `register=account:password, unregister=account:password, login=account:password, logout (affects currently loged-in account)` commands in that order.  
   * **fix.js** -> Url autocorrection utility, e.g: suppose our server has a file called `file.htm` but the user requests for `FILE.html`, the server assumes and corrects the url as long as request content has not already been served.  
-  * **static.js** -> Serves content under `/public` folder directly to the user. If user requests for a directory and that directory contains an index page (whose name is designated by `process.env.index` which defaults at `index` and applies for `.htm|.html|.js` filetypes), then that page is server instead of directory index list as long as that directory does not contain a `.noind` file and request content is not already served.  
+  * **template-static** -> Similar to `static` but also translates `<& code &>` with its evaluated output.  
+  * **d-static.js** -> Disabled by default (`d-`) due to `template-static` usage. Serves content under `/public` folder directly to the user. If user requests for a directory and that directory contains an index page (whose name is designated by `process.env.index` which defaults at `index` and applies for `.htm|.html|.js` filetypes), then that page is server instead of directory index list as long as that directory does not contain a `.noind` file and request content is not already served.  
   * **directory.js** -> Lists all files of a directory and prints on the `builtin/directory.html` page (by replacing `&&list&&` with the list and `&&dir&&` in the template with the directory path) as long as the directory does not contain a `.nodir` file and request content has not already been served.  
   * **end.js** -> It makes sure that all unfinished responses are terminated.  
   
@@ -48,8 +51,8 @@
     exports.before = ['end'];
     exports.middleware = function middleware(request, response, message) {
     	if (error) {
-    		req.satisfied.error = error;
-    		req.emit('err', error);
+    		request.satisfied.error = error;
+    		request.emit('err', error);
     	} else {
     		request.satisfied.main = true;
     		response.write('');
